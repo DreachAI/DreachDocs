@@ -4,7 +4,7 @@ Connect Claude, ChatGPT or another MCP client to your Dreach workspace.
 
 ## Overview
 
-Dreach MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server. It lets an AI assistant find and change recruiting data in Dreach: jobs, candidates, companies, pipelines, conversations and tasks.
+Dreach MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server for searching, scheduling and record-keeping in your Dreach workspace: jobs, contacts, companies, conversations, notes, tasks and calls.
 
 | Setting | Value |
 | --- | --- |
@@ -56,11 +56,11 @@ A request without a valid token gets `401` and a `WWW-Authenticate` header that 
 
 ### Example Prompts
 
-- "List my open jobs and how many candidates are in each stage."
-- "Find candidates in my workspace who are registered nurses near Dallas."
-- "Show the newest replies to my outreach this week and tell me which need an answer."
-- "Draft a follow-up to the candidates I submitted for the Forklift Operator job. Don't send anything."
-- "Move Jordan Lee to Interview on the Warehouse Supervisor job."
+- "List my open jobs and recent activity in this workspace."
+- "Search my contacts in Dallas and summarize their profile notes with no hiring verdict."
+- "Show the newest replies in my inbox this week and list which conversations are waiting on a reply."
+- "Draft a scheduling follow-up email for my open Warehouse Supervisor role. Don't send anything."
+- "Add a factual call note and create a follow-up task for Jordan Lee tomorrow morning."
 
 ## Tools
 
@@ -135,8 +135,9 @@ When Dreach refuses a call, `line` gives the reason. If waiting will help, `retr
 
 **Can we require confirmation before changes?** Reads and writes use separate tools, marked with the standard MCP annotations `readOnlyHint`, `destructiveHint` and `idempotentHint`. Many clients can allow `read` and ask before each `act`. The client controls that prompt, so review its tool approval settings before rollout.
 
-**What stays in the Dreach web app?** These are refused through MCP, even for workspace admins:
+**What stays in the Dreach web app?** These are disabled through MCP, even for workspace admins:
 
+- Candidate scoring, ranking, matching, shortlisting, automated screening, scorecards and hire-or-reject decisions (MCP is strictly for searching, scheduling, messaging drafts and neutral record-keeping with no verdict)
 - Running payroll, issuing paychecks and downloading bank payment files
 - Viewing or changing a person's payroll profile, tax ID or bank details
 - Issuing invoices and managing your Dreach subscription and payment method
