@@ -1,15 +1,24 @@
-:root {
-  color-scheme: light dark;
+/* Every color is a light-dark() pair, so switching `color-scheme` switches the theme.
+   The toggle inverts the OS theme. `--night` is 1 while the page is dark.
+   Print matches none of the screen rules, so it stays light. */
 
-  --bg: #faf9f7;
-  --surface: #ffffff;
-  --fill: #f1efe9;
-  --line: #e7e4dd;
-  --ink: #1d1c19;
-  --muted: #5f5b52;
-  --accent: #2f5d96;
-  --accent-line: #c4d1e0;
-  --edge: rgb(29 28 25 / 0.16);
+:root {
+  color-scheme: light;
+  --night: 0;
+
+  --bg: light-dark(#faf9f7, #151514);
+  --surface: light-dark(#ffffff, #1c1c1a);
+  --surface-2: light-dark(#f1efe9, #252422);
+  --border: light-dark(#e2dfd7, #33322f);
+  --fg: light-dark(#302d27, #d4d1ca);
+  --fg-strong: light-dark(#11100d, #ffffff);
+  --muted: light-dark(#5f5b52, #a8a49c);
+  --accent: light-dark(#2f5d96, #8ab2e4);
+  --subhead: light-dark(#244c80, #7ab3f0);
+  --tint: light-dark(#eef2f8, #1f2731);
+  --tint-border: light-dark(#d5deea, #324052);
+  --edge: light-dark(rgb(29 28 25 / 0.16), rgb(255 255 255 / 0.16));
+  --thumb: light-dark(#ffffff, #45433f);
 
   --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -18,17 +27,22 @@
   --gutter: clamp(1.25rem, 5vw, 4rem);
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen {
+  :root:has(#theme-toggle:checked) {
+    color-scheme: dark;
+    --night: 1;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
   :root {
-    --bg: #151514;
-    --surface: #1c1c1a;
-    --fill: #252422;
-    --line: #2f2e2b;
-    --ink: #ecebe6;
-    --muted: #a8a49c;
-    --accent: #8ab2e4;
-    --accent-line: #34506f;
-    --edge: rgb(255 255 255 / 0.16);
+    color-scheme: dark;
+    --night: 1;
+  }
+
+  :root:has(#theme-toggle:checked) {
+    color-scheme: light;
+    --night: 0;
   }
 }
 
@@ -47,7 +61,7 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--fg);
   font: 1rem/1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -72,14 +86,14 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem var(--gutter);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--ink);
+  color: var(--fg-strong);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -99,8 +113,8 @@ a {
   display: block;
   padding: 0.25rem 0.75rem;
   border-radius: 6px;
-  background: var(--fill);
-  color: var(--ink);
+  background: var(--surface-2);
+  color: var(--fg-strong);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -109,9 +123,10 @@ a {
 footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
   padding: 1.5rem var(--gutter);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
   font-size: 0.8125rem;
 }
 
@@ -122,7 +137,64 @@ footer a {
 
 footer a:hover,
 .toc a:hover {
-  color: var(--ink);
+  color: var(--fg-strong);
+}
+
+/* Day / night switch: the checkbox is the track, its ::before is the thumb. */
+
+.theme {
+  display: grid;
+  grid-template-columns: 2rem 2rem;
+  place-items: center;
+  margin-left: auto;
+}
+
+.theme input {
+  grid-area: 1 / 1 / 2 / 3;
+  appearance: none;
+  width: 4rem;
+  height: 2rem;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.theme input::before {
+  content: "";
+  display: block;
+  width: 50%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transform: translateX(calc(var(--night) * 100%));
+}
+
+.theme input:hover {
+  border-color: var(--muted);
+}
+
+.theme input:focus-visible {
+  border-radius: 1rem;
+}
+
+.theme svg {
+  z-index: 1;
+  grid-row: 1;
+  pointer-events: none;
+}
+
+.sun {
+  grid-column: 1;
+  color: light-dark(var(--fg-strong), var(--muted));
+}
+
+.moon {
+  grid-column: 2;
+  color: light-dark(var(--muted), var(--fg-strong));
 }
 
 /* Page */
@@ -138,37 +210,51 @@ h1,
 h2,
 h3,
 h4 {
+  color: var(--fg-strong);
   line-height: 1.25;
   text-wrap: balance;
 }
 
 h1 {
-  margin: 0 0 0.625rem;
-  font-size: 2.125rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  margin: 0 0 0.75rem;
+  font-size: 2.35rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 
 .intro > p {
   margin: 0 0 1.75rem;
   color: var(--muted);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.intro > .eyebrow {
+  margin-bottom: 0.625rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
   line-height: 1.5;
+  text-transform: uppercase;
 }
 
 /* Endpoint */
 
 .endpoint {
   padding: 1.125rem 1.25rem 0.875rem;
-  border: 1px solid var(--accent-line);
-  border-radius: 10px;
+  border: 1px solid var(--tint-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
   background: var(--surface);
 }
 
 .endpoint code {
   display: block;
   overflow-wrap: anywhere;
-  font: 500 1.125rem/1.5 var(--mono);
+  color: var(--fg-strong);
+  font: 600 1.125rem/1.5 var(--mono);
   /* One click selects the whole URL. */
   -webkit-user-select: all;
   user-select: all;
@@ -192,6 +278,7 @@ h1 {
 
 .toc p {
   margin: 0 0 0.375rem;
+  color: var(--fg-strong);
   font-weight: 600;
 }
 
@@ -219,21 +306,24 @@ h1 {
 
 /* Prose */
 
-.prose > :first-child {
+.prose h2 {
+  margin: 3rem 0 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.prose > h2:first-child {
   margin-top: 0;
 }
 
-.prose h2 {
-  margin: 3rem 0 0.875rem;
-  font-size: 1.4375rem;
-  font-weight: 620;
-  letter-spacing: -0.018em;
-}
-
 .prose h3 {
-  margin: 2rem 0 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 620;
+  margin: 2rem 0 0.6rem;
+  color: var(--subhead);
+  font-size: 1.05rem;
+  font-weight: 650;
   letter-spacing: -0.008em;
 }
 
@@ -272,20 +362,27 @@ h1 {
 }
 
 .prose strong {
-  font-weight: 620;
+  color: var(--fg-strong);
+  font-weight: 650;
 }
 
 .prose code {
-  padding: 0.125em 0.3125em;
-  border-radius: 4px;
-  background: var(--fill);
-  font: 0.875em var(--mono);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--tint-border);
+  border-radius: 5px;
+  background: var(--tint);
+  color: var(--fg-strong);
+  font: 0.85em var(--mono);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   overflow-wrap: anywhere;
 }
 
 .prose :is(h2, h3, h4) code {
   padding: 0;
+  border: 0;
   background: none;
+  color: inherit;
   font-size: 1em;
   font-weight: inherit;
 }
@@ -293,7 +390,7 @@ h1 {
 .prose pre {
   overflow-x: auto;
   padding: 0.875rem 1.125rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   line-height: 1.6;
@@ -301,6 +398,7 @@ h1 {
 
 .prose pre code {
   padding: 0;
+  border: 0;
   background: none;
   font-size: 0.8125rem;
   line-height: inherit;
@@ -309,14 +407,14 @@ h1 {
 
 .prose blockquote {
   padding-left: 1rem;
-  border-left: 2px solid var(--line);
+  border-left: 2px solid var(--border);
   color: var(--muted);
 }
 
 .prose hr {
   margin: 2.5rem 0;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
 }
 
 .table {
@@ -336,21 +434,20 @@ table {
 
 th,
 td {
-  padding: 0.625rem 1.25rem 0.625rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
 }
 
 th {
+  padding-block: 0.5rem;
+  background: var(--surface-2);
   color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-th:last-child,
-td:last-child {
-  padding-right: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 td:first-child,
@@ -389,7 +486,7 @@ table:has(th:nth-child(3)) {
     display: block;
     height: 100vh;
     padding: 1.5rem 1rem;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--border);
     border-bottom: 0;
   }
 
@@ -418,6 +515,10 @@ table:has(th:nth-child(3)) {
     gap: 0.875rem;
     padding: 1.25rem 0 1.25rem 1.625rem;
     border-top: 0;
+  }
+
+  .theme {
+    margin-left: 0;
   }
 }
 
@@ -449,6 +550,10 @@ table:has(th:nth-child(3)) {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  .theme input::before {
+    transition: transform 0.25s ease;
   }
 }
 
