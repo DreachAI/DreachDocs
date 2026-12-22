@@ -9,6 +9,7 @@
   --muted: #5f5b52;
   --accent: #2f5d96;
   --accent-line: #c4d1e0;
+  --edge: rgb(29 28 25 / 0.16);
 
   --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -27,6 +28,7 @@
     --muted: #a8a49c;
     --accent: #8ab2e4;
     --accent-line: #34506f;
+    --edge: rgb(255 255 255 / 0.16);
   }
 }
 
@@ -319,6 +321,10 @@ h1 {
 
 .table {
   overflow-x: auto;
+  /* Shades the right edge until the table is scrolled to its end. */
+  background:
+    linear-gradient(to left, var(--bg) 50%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--edge), transparent) right / 1.25rem 100% no-repeat scroll;
 }
 
 table {
