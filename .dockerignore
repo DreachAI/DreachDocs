@@ -1,0 +1,5 @@
+# Never exclude *.md: content/mcp.md is embedded in the binary at compile time.
+target/
+.git/
+.github/
+README.md
