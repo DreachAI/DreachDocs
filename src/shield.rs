@@ -278,7 +278,10 @@ fn harden(response: &mut Response) {
     // A 304 refreshes the headers of the cached 200, so `noindex` there would deindex a live page.
     let indexable = matches!(response.status(), StatusCode::OK | StatusCode::NOT_MODIFIED);
     let headers = response.headers_mut();
-    headers.extend(SECURITY_HEADERS);
+    // `extend` would append a second value next to one set by a route; `insert` replaces it.
+    for (name, value) in SECURITY_HEADERS {
+        headers.insert(name, value);
+    }
     if !indexable {
         headers.insert(
             HeaderName::from_static("x-robots-tag"),
@@ -376,7 +379,10 @@ mod tests {
 
     fn app(shield: Arc<Shield>) -> Router {
         Router::new()
-            .route("/", get(|| async { "home" }))
+            .route(
+                "/",
+                get(|| async { ([(header::X_FRAME_OPTIONS, "SAMEORIGIN")], "home") }),
+            )
             .route("/healthz", get(|| async { "ok" }))
             .route("/cached", get(|| async { StatusCode::NOT_MODIFIED }))
             .layer(from_fn_with_state(shield, shield_middleware))
@@ -600,6 +606,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn socket_peers_are_limited_separately() {
+        let app = app(Arc::new(shield(1, 0.0)));
+        for (peer, status) in [
+            ("192.0.2.1:1", 200),
+            ("192.0.2.1:2", 429),
+            ("192.0.2.2:1", 200),
+        ] {
+            let mut req = Request::builder()
+                .uri("/")
+                .header(header::USER_AGENT, BROWSER)
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut()
+                .insert(ConnectInfo::<SocketAddr>(peer.parse().unwrap()));
+            assert_eq!(app.clone().oneshot(req).await.unwrap().status(), status);
+        }
+    }
+
+    #[tokio::test]
     async fn scanner_path_is_rejected_then_blocks_the_caller() {
         let app = app(Arc::new(shield(30, 5.0)));
         assert_eq!(
@@ -672,7 +697,8 @@ mod tests {
             let response = send(&app, method, path, agent).await;
             assert_eq!(response.status(), status, "{path}");
             for (name, value) in SECURITY_HEADERS {
-                assert_eq!(response.headers().get(&name), Some(&value), "{path} {name}");
+                let sent: Vec<_> = response.headers().get_all(&name).iter().collect();
+                assert_eq!(sent, [&value], "{path} {name}");
             }
             let noindex = response.headers().contains_key("x-robots-tag");
             assert_eq!(noindex, status >= 400, "{path}");
