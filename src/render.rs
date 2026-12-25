@@ -16,7 +16,7 @@ pub fn mcp_page_html() -> &'static str {
 
 /// A Markdown document split into the parts the page lays out separately.
 struct Doc {
-    /// Everything before the first `<h2>`; sits above the endpoint card.
+    /// Everything before the first `<h2>`; sits above the cards.
     intro: String,
     /// One `<li>` per `<h2>`, so every table of contents link has a target.
     toc: String,
@@ -54,7 +54,7 @@ impl Doc {
         Self {
             intro: to_html(events.into_iter()),
             toc: to_html(toc),
-            body: to_html(body.into_iter().flat_map(wrap_table)),
+            body: to_html(cards(body).into_iter().flat_map(wrap_table)),
         }
     }
 }
@@ -73,6 +73,46 @@ fn harden(event: Event) -> Event {
         Event::Start(Tag::Table(_)) => Event::Start(Tag::Table(Vec::new())),
         other => other,
     }
+}
+
+/// Puts each `<h2>` section in a card and folds each `<h3>` under it. The first fold starts open.
+fn cards(events: Vec<Event>) -> Vec<Event> {
+    let mut out = Vec::new();
+    let (mut in_card, mut in_fold, mut folded) = (false, false, false);
+    for event in events {
+        match &event {
+            Event::Start(Tag::Heading { level, .. }) if *level <= HeadingLevel::H3 => {
+                if in_fold {
+                    out.push(Event::Html("</div></details>\n".into()));
+                }
+                in_fold = *level == HeadingLevel::H3;
+                if in_fold {
+                    let open = if folded { "" } else { " open" };
+                    folded = true;
+                    out.push(Event::Html(format!("<details{open}><summary>").into()));
+                } else {
+                    let close = if in_card { "</section>\n" } else { "" };
+                    in_card = true;
+                    out.push(Event::Html(
+                        format!("{close}<section class=\"card\">\n").into(),
+                    ));
+                }
+                out.push(event);
+            }
+            Event::End(TagEnd::Heading(HeadingLevel::H3)) => {
+                out.push(event);
+                out.push(Event::Html("</summary><div>\n".into()));
+            }
+            _ => out.push(event),
+        }
+    }
+    if in_fold {
+        out.push(Event::Html("</div></details>\n".into()));
+    }
+    if in_card {
+        out.push(Event::Html("</section>\n".into()));
+    }
+    out
 }
 
 /// Lets a wide table scroll on its own instead of widening the page.
@@ -137,47 +177,30 @@ fn page(Doc { intro, toc, body }: &Doc) -> String {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dreach MCP — Dreach Docs</title>
-<meta name="description" content="Connect an AI assistant to Dreach over MCP: the endpoint, sign-in, tools, permissions and data handling.">
+<title>Use Dreach from Claude or ChatGPT | Dreach Docs</title>
+<meta name="description" content="Connect Claude, ChatGPT or another assistant to Dreach: how to connect, what it can do, access and privacy.">
 <link rel="canonical" href="https://docs.dreach.ai/mcp">
 <link rel="alternate" type="text/markdown" href="/mcp.md">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/assets/hanken.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-<header class="sidebar">
-<a class="brand" href="/mcp"><span class="mark" aria-hidden="true">{mark}</span>Dreach Docs</a>
-<nav aria-label="Docs"><a href="/mcp" aria-current="page">MCP</a></nav>
-</header>
-<main>
-<div class="intro">
-<p class="eyebrow">MCP reference</p>
-{intro}<section class="endpoint" aria-label="MCP endpoint">
-<code>https://app.dreach.ai/mcp</code>
-<div class="endpoint-meta">
-<span>Streamable HTTP · OAuth 2.0 · Read / Write separated</span>
-<a href="/mcp.md">View as Markdown</a>
-</div>
-</section>
-</div>
-<nav class="toc" aria-labelledby="toc-label">
-<p id="toc-label">On this page</p>
+<header class="rail">
+<a class="brand" href="/mcp">{mark}Dreach</a>
+<nav aria-label="On this page">
 <ul>
 {toc}</ul>
 </nav>
-<article class="prose">
-{body}</article>
-</main>
-<footer>
-<a href="https://dreach.ai">dreach.ai</a>
-<a href="https://dreach.ai/privacy">Privacy</a>
-<a href="https://dreach.ai/security">Security</a>
-<div class="theme">
-<input type="checkbox" id="theme-toggle" aria-label="Switch light and dark theme" title="Switch light and dark theme">
-<svg class="sun" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.23 3.23l1.06 1.06M11.71 11.71l1.06 1.06M3.23 12.77l1.06-1.06M11.71 4.29l1.06-1.06"/></svg>
-<svg class="moon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.75 9.6A6 6 0 0 1 6.4 2.25a6 6 0 1 0 7.35 7.35Z"/></svg>
+<a class="app" href="https://app.dreach.ai">Open Dreach</a>
+</header>
+<main>
+<div class="column">
+<div class="intro">
+{intro}</div>
+{body}<footer><a href="/mcp.md">View as Markdown</a></footer>
 </div>
-</footer>
+</main>
 <a href="/_trap" aria-hidden="true" tabindex="-1" rel="nofollow" class="sr-trap"></a>
 </body>
 </html>
@@ -191,12 +214,12 @@ mod tests {
     use super::*;
 
     const SECTIONS: [&str; 6] = [
-        "overview",
         "connect",
-        "tools",
-        "permissions-and-security",
-        "data-and-privacy",
-        "support",
+        "things-to-ask",
+        "what-it-can-do",
+        "access-and-privacy",
+        "for-developers",
+        "help",
     ];
 
     #[test]
@@ -224,7 +247,7 @@ mod tests {
         for expected in [
             "<code>https://app.dreach.ai/mcp</code>",
             "<a href=\"/mcp.md\">View as Markdown</a>",
-            "<title>Dreach MCP — Dreach Docs</title>",
+            "<title>Use Dreach from Claude or ChatGPT | Dreach Docs</title>",
             "<link rel=\"stylesheet\" href=\"/assets/style.css\">",
             "<link rel=\"canonical\" href=\"https://docs.dreach.ai/mcp\">",
             "<a href=\"/_trap\" aria-hidden=\"true\" tabindex=\"-1\" rel=\"nofollow\" class=\"sr-trap\"></a>",
@@ -234,13 +257,14 @@ mod tests {
     }
 
     #[test]
-    fn theme_toggle_is_one_labelled_checkbox_the_stylesheet_reads() {
-        let html = mcp_page_html();
-        assert_eq!(html.matches("id=\"theme-toggle\"").count(), 1);
-        assert!(html.contains(
-            "<input type=\"checkbox\" id=\"theme-toggle\" aria-label=\"Switch light and dark theme\""
-        ));
-        assert!(crate::assets::STYLE_CSS.contains(":has(#theme-toggle:checked)"));
+    fn cards_and_folds_close_and_only_the_first_fold_is_open() {
+        let html = Doc::parse("## A\n\n### x\n\none\n\n### y\n\ntwo\n\n## B\n\nthree\n").body;
+        assert_eq!(html.matches("<details open>").count(), 1);
+        for (start, end, count) in [("<section", "</section>", 2), ("<details", "</details>", 2)] {
+            assert_eq!(html.matches(start).count(), count, "{html}");
+            assert_eq!(html.matches(end).count(), count, "{html}");
+        }
+        assert!(html.find("two").unwrap() < html.find("</section>").unwrap());
     }
 
     #[test]

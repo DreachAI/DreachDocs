@@ -27,6 +27,7 @@ const MARKDOWN: &str = "text/markdown; charset=utf-8";
 const TEXT: &str = "text/plain; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
 const SVG: &str = "image/svg+xml";
+const WOFF2: &str = "font/woff2";
 
 const PAGE_CACHE: &str = "public, max-age=300, stale-while-revalidate=86400";
 const FIVE_MINUTES: &str = "public, max-age=300";
@@ -74,6 +75,10 @@ pub fn router(shield: Arc<Shield>) -> Router {
         .route(
             "/assets/style.css",
             get(|| async { reply(CSS, ONE_HOUR, assets::STYLE_CSS) }),
+        )
+        .route(
+            "/assets/hanken.woff2",
+            get(|| async { reply(WOFF2, ONE_DAY, assets::FONT) }),
         )
         .route("/_trap", get(trap))
         .fallback(not_found)

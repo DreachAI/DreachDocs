@@ -123,6 +123,7 @@ async fn public_files_have_exact_content_types() {
         ("/llms.txt", "text/plain; charset=utf-8"),
         ("/robots.txt", "text/plain; charset=utf-8"),
         ("/assets/style.css", "text/css; charset=utf-8"),
+        ("/assets/hanken.woff2", "font/woff2"),
         ("/favicon.svg", "image/svg+xml"),
         ("/healthz", "text/plain; charset=utf-8"),
     ] {

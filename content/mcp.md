@@ -1,176 +1,125 @@
-# Dreach MCP
+# Use Dreach from Claude or ChatGPT
 
-Connect Claude, ChatGPT or another MCP client to Dreach. Then ask it to find records, schedule work, draft messages and log what happened.
-
-## Overview
-
-Dreach MCP is a remote [Model Context Protocol](https://modelcontextprotocol.io) server. It works with the jobs, contacts, companies, conversations, notes, tasks and calls in your Dreach workspace.
-
-MCP is strictly for searching, scheduling, message drafts and factual record-keeping. It gives no hiring verdict. Candidate scoring, ranking and hire-or-reject decisions stay in the Dreach web app. The full list is under Permissions and Security.
-
-| Setting | Value |
-| --- | --- |
-| **Server URL** | `https://app.dreach.ai/mcp` |
-| **Transport** | Streamable HTTP over HTTPS |
-| **Sign-in** | OAuth 2.0 with your Dreach account |
-| **Access** | Your active workspaces, with your permissions in each |
-
-You need a Dreach account in an active workspace. There is nothing to install.
+Ask about your jobs, candidates and calls, and have your assistant make changes for you. It signs in as you and sees only what you can see in Dreach.
 
 ## Connect
 
-### Claude (Directory & Custom Connector)
+You need a Dreach login. There is nothing to install or buy.
 
-If you see Dreach in the Claude Directory, select it, press **Connect** and sign in. If you don't, add it as a custom connector:
+### Claude
 
-1. In Claude, open **Settings → Connectors**.
-2. Press **Add**, then **Add custom connector**.
-3. Name it `Dreach` and paste `https://app.dreach.ai/mcp`.
-4. Save it, then press **Connect**.
-5. Sign in with your Dreach account.
+1. [Open Claude connectors](https://claude.ai/settings/connectors)
+2. Press **+ Add**, then **Add custom connector**.
+3. Name it **Dreach** and paste `https://app.dreach.ai/mcp`
+4. Press **Continue**, **Add**, then **Connect**. Sign in with your Dreach login.
 
-On Claude Team and Enterprise plans, an organization owner adds the connector first. Each member then signs in with their own Dreach account.
+On Claude Team or Enterprise, your owner adds it first.
+
+### ChatGPT
+
+1. [Open Dreach in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b29da95a0448191aa991ffd337fd157)
+2. Press **Connect** and sign in with your Dreach login.
+
+On ChatGPT Business or Enterprise, an admin adds it. ChatGPT covers the basics: jobs, people, companies, pipelines, your inbox, drafts, tasks and meetings.
 
 ### Claude Code
 
-Run this in your terminal:
+Paste this in your terminal, then run `/mcp` to sign in.
 
 ```bash
 claude mcp add --transport http dreach https://app.dreach.ai/mcp
 ```
 
-Then run `/mcp` in Claude Code, select `dreach` and sign in.
+### Codex
 
-### ChatGPT & Other MCP Clients
+Paste this in your terminal, then sign in.
 
-In ChatGPT, add a custom MCP server with the URL `https://app.dreach.ai/mcp`. Choose **OAuth** and sign in with your Dreach account. On ChatGPT Business and Enterprise plans, an admin adds it.
+```bash
+codex mcp add dreach --url https://app.dreach.ai/mcp && codex mcp login dreach
+```
 
-Other clients can use the same URL if they support remote MCP servers over Streamable HTTP. They find the sign-in settings on their own:
+### Cursor
+
+1. [Add to Cursor](https://cursor.com/install-mcp?name=dreach&config=eyJ1cmwiOiJodHRwczovL2FwcC5kcmVhY2guYWkvbWNwIn0%3D)
+2. Sign in with your Dreach login.
+
+### VS Code
+
+1. [Add to VS Code](vscode:mcp/install?%7B%22name%22%3A%22dreach%22%2C%22url%22%3A%22https%3A%2F%2Fapp.dreach.ai%2Fmcp%22%7D)
+2. Sign in with your Dreach login.
+
+### Another assistant
+
+Add `https://app.dreach.ai/mcp` as a remote MCP server and choose OAuth to sign in.
+
+## Things to ask
+
+- List my open jobs and how many candidates are in each stage.
+- Find candidates in my workspace who know Java and live near Dallas.
+- Show this week's newest replies. Which ones are waiting on me?
+- Draft a follow-up email for my Warehouse Supervisor job. Don't send it.
+- Add a call note for Jordan Lee and a follow-up task for tomorrow morning.
+
+Our [free staffing skills for Claude](https://dreach.ai/skills) cover sourcing, new clients, intake calls and submittals.
+
+## What it can do
+
+| | |
+| --- | --- |
+| **Look things up** | Jobs, people, companies, pipelines, messages, calls and reports |
+| **Make changes** | Move a candidate, edit a job, save a draft, add a note or task |
+| **Only in the Dreach app** | Running payroll, paychecks, bank and tax details, issuing invoices, your Dreach bill, and erasing a person |
+
+Some changes reach people. Adding someone to a job with Autopilot on can start outreach to them. Changes are marked as changes, so your assistant can ask you first. Check that setting in your assistant.
+
+## Access and privacy
+
+- **Same access as you.** Your role, your workspaces and confidential jobs work as they do in Dreach.
+- **What it reads goes to your assistant.** Claude, ChatGPT or whichever one you use handles it under its own terms.
+- **We keep a log.** It holds each action and the short reason the assistant gives, so we can fix problems.
+- **To disconnect,** remove Dreach in your assistant's connector settings. When an admin removes a member from the workspace, that member's assistants lose access at once.
+
+Read our [privacy policy](https://dreach.ai/privacy), [terms](https://dreach.ai/terms) and [security page](https://dreach.ai/security).
+
+## For developers
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `search` | Lists your workspaces, finds operations and gives their input schemas |
+| `read` | Runs one operation that changes nothing |
+| `act` | Runs one operation that changes something |
+| `ids` | Makes IDs for new records and retry keys, 1 to 20 at a time |
+| `send_feedback` | Reports a broken tool or an unclear error to us |
+
+Start with `search`. Leave out `workspace` to list workspaces, then pass one with a `query` to find operations. Each result's `changes` says whether to run it with `act` or `read`. Pass `names` to get exact input schemas.
+
+`read` and `act` take `workspace`, `name` and `input`. Every tool takes an optional `intent`, up to 200 characters on what the assistant is doing. Keep secrets and personal details out of it.
+
+### Sign-in
 
 | Setting | Value |
 | --- | --- |
-| **Authorization** | OAuth 2.0 authorization code flow with PKCE (`S256`) |
-| **Discovery** | [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) Protected Resource Metadata at `https://app.dreach.ai/.well-known/oauth-protected-resource/mcp` |
-| **Client registration** | [RFC 7591](https://www.rfc-editor.org/rfc/rfc7591) Dynamic Client Registration or Client ID Metadata Documents |
-| **Access token** | Sent in the `Authorization: Bearer` header |
+| **Transport** | Streamable HTTP |
+| **Authorization** | OAuth 2.0 authorization code with PKCE (`S256`) |
+| **Discovery** | `https://app.dreach.ai/.well-known/oauth-protected-resource/mcp` |
+| **Client registration** | Dynamic registration or Client ID Metadata Documents |
 
-Without a valid token, a request gets `401` and a `WWW-Authenticate` header that points to the metadata.
+A request without a valid token gets `401` and a `WWW-Authenticate` header that points to the discovery address.
 
-### Example Prompts
+### API keys
 
-- "List my open jobs and recent activity in this workspace."
-- "Search my contacts in Dallas and summarize their profile notes. No hiring verdict."
-- "Show this week's newest replies in my inbox. Which conversations are waiting on me?"
-- "Draft a scheduling follow-up email for my open Warehouse Supervisor role. Don't send anything."
-- "Add a factual call note and create a follow-up task for Jordan Lee tomorrow morning."
+For a tool that can't sign in, create a key in **Settings → AI agents** and send it as `Authorization: Bearer`. You can limit it to chosen operations. It works in one workspace with its owner's role, and you can revoke it on the same page.
 
-## Tools
+### Limits and retries
 
-There are five tools. Start with `search` to see which Dreach operations you can use. Run an operation with `read` if it changes nothing, or with `act` if it changes something.
+- One result holds up to 100 KB. Narrow the request if it is too large.
+- One request holds up to 2.5 MB. A larger one gets `413`.
+- Send one request at a time. JSON-RPC batches are not supported.
+- To retry a change safely, send a `key` from `ids` with the first call, then repeat the same `key` and `input`. This works only when the operation has a `retryField`. If it has none, check the record first.
+- When a call is refused, `line` says why and `retryAt` says when to try again.
 
-| Tool | Access | Annotations | Purpose |
-| --- | --- | --- | --- |
-| `search` | Read-only | Idempotent | List workspaces, find operations and get their input schemas |
-| `read` | Read-only | Idempotent, open world | Run one operation that changes nothing |
-| `act` | Write | Destructive, open world | Run one operation that changes something |
-| `ids` | Read-only | None | Mint IDs for new records and retry keys |
-| `send_feedback` | Write | Non-destructive | Report a problem with a tool, schema or error |
+## Help
 
-Every tool also takes an optional `intent`, up to 200 characters on what the assistant is trying to do. Leave out secrets and personal details.
-
-### `search`
-
-- **List workspaces:** leave out `workspace`. If the answer has `next`, pass it as `before` to get more.
-- **Find operations:** pass `workspace` and keywords in `query`. Each result's `changes` value says whether to run it with `act` (`true`) or `read` (`false`). If the answer has `next`, repeat the search with it as `cursor`.
-- **Get input schemas:** pass `workspace` and up to 50 operation names in `names`. You get each operation's exact input schema and its `retryField`, which is `null` if it has none.
-
-### `read`
-
-| Parameter | Required | Description |
-| --- | --- | --- |
-| `workspace` | Yes | ID of the workspace to work in |
-| `name` | Yes | Operation name from `search` |
-| `input` | Depends on the operation | Input that matches the operation's schema |
-| `intent` | No | What the assistant is trying to do |
-
-Reads run in a read-only transaction. Dreach refuses any operation here that would change something.
-
-### `act`
-
-| Parameter | Required | Description |
-| --- | --- | --- |
-| `workspace` | Yes | ID of the workspace to work in |
-| `name` | Yes | Operation name from `search` |
-| `input` | Depends on the operation | Input that matches the operation's schema |
-| `key` | No | Retry key from `ids`, for operations with a `retryField` |
-| `intent` | No | What the assistant is trying to do |
-
-Some changes reach people outside Dreach. Adding someone to a job with Autopilot on can start outreach to them.
-
-To make a change safe to retry, send a `key` with the first call. If the answer is lost, repeat the call with the same `key` and `input`. A `key` does nothing on an operation without a `retryField`, so check the record before you repeat that change.
-
-### `ids`
-
-Pass `count`, from 1 to 20. Use these IDs for new records and retry keys. Don't make up your own.
-
-### `send_feedback`
-
-Describe the problem in `issue`, up to 1,000 characters. You can add the `tool` or operation, the `workspace` and a `suggestion`. Leave out secrets and personal details.
-
-### Limits
-
-- **Responses:** up to 100 KB (100,000 bytes) per result. If a result is too large, narrow the request. Download larger files in the Dreach web app.
-- **Requests:** up to 2.5 MB (2,621,440 bytes). Larger requests get `413`. Split inline files across several calls.
-- **Batching:** send one request at a time. JSON-RPC batches are not supported.
-
-When Dreach refuses a call, `line` says why. If waiting will help, `retryAt` says when to try again.
-
-## Permissions and Security
-
-**Who does the assistant act as?** The Dreach member who signed in. Each person connects their own account, so you don't need a shared service account.
-
-**What can it access?** Only what that member can access. Dreach checks every call against:
-
-- **Workspace:** the member must be active in the workspace named in the call. Data from other workspaces is not returned.
-- **Role and features:** the member's role and seat, and the features the workspace has on, decide which operations they can use.
-- **Confidential jobs:** only the job's owner and workspace admins can see them.
-
-**Can we require confirmation before changes?** Yes, if your client supports it. Reads and writes are separate tools, marked with the standard MCP annotations `readOnlyHint`, `destructiveHint` and `idempotentHint`. Many clients can allow `read` and ask before each `act`. The client controls that prompt, so check its tool approval settings before rollout.
-
-**What stays in the Dreach web app?** MCP is strictly for searching, scheduling, message drafts and factual record-keeping, with no hiring verdict. These are disabled over MCP, even for workspace admins:
-
-- Candidate scoring, ranking, matching, shortlisting, automated screening, scorecards and hire-or-reject decisions
-- Running payroll, issuing paychecks and downloading bank payment files
-- Viewing or changing a person's payroll profile, tax ID or bank details
-- Issuing invoices and managing your Dreach subscription and payment method
-- Inviting members and changing their seats
-- Permanently erasing a person's record
-
-Admins with back-office access can still read invoices over MCP.
-
-**Are there API keys?** Yes, but use OAuth if you can. For tools that can't, a member can create a key in **Settings → AI agents** and limit it to chosen operations. A key works only in its workspace and carries its owner's role. Store it as a secret. You can revoke it on the same page.
-
-**How do we end access?**
-
-- **One assistant:** disconnect Dreach in the assistant's connector settings.
-- **One person:** an admin removes the member in Dreach workspace settings. Dreach checks membership on every call, so access to that workspace ends immediately for every assistant and API key they use.
-
-## Data and Privacy
-
-1. Your assistant sends a tool call to Dreach over HTTPS.
-2. Dreach checks the member's access and runs the operation.
-3. The result goes back to your assistant. Its provider handles it under its own terms and your agreement with it.
-
-Results can include personal data about candidates and contacts. Check your AI provider's retention and training settings before you connect a workspace.
-
-Dreach logs the operations an assistant runs, their outcomes and any `intent` or feedback it sends. We use the logs to keep the service secure and fix problems. Before it logs `intent` or feedback text, Dreach redacts the access tokens, API keys, email addresses and phone numbers it detects. It can miss some, so keep sensitive details out of both.
-
-- [Privacy policy](https://dreach.ai/privacy)
-- [Terms of service](https://dreach.ai/terms)
-- [Security](https://dreach.ai/security)
-
-## Support
-
-Email [founders@dreach.ai](mailto:founders@dreach.ai) or use the [contact page](https://dreach.ai/contact). Include the operation name, the time of the call and the refusal text. Don't send access tokens or API keys.
-
-Your assistant can also report a broken tool, an unclear schema or a repeated error with `send_feedback`. That logs the report but doesn't open a support conversation. If you need a reply, email us.
+Email [founders@drippay.dev](mailto:founders@drippay.dev) with what you asked, the time and the error text. Don't send tokens or API keys.

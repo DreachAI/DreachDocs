@@ -14,8 +14,8 @@ pub const LLMS_TXT: &str = "\
 
 ## Docs
 
-- [Dreach MCP](https://docs.dreach.ai/mcp): Connection steps, tools, permissions, security and privacy
-- [Dreach MCP (Markdown)](https://docs.dreach.ai/mcp.md): The same page as plain Markdown
+- [Use Dreach from Claude or ChatGPT](https://docs.dreach.ai/mcp): How to connect, what it can do, access, privacy and tools
+- [Use Dreach from Claude or ChatGPT (Markdown)](https://docs.dreach.ai/mcp.md): The same page as plain Markdown
 ";
 
 /// Served at `/robots.txt`.
